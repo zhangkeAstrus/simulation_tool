@@ -27,7 +27,8 @@ distributions = {
     "Gamma": stats.gamma,
     "Exponential": stats.expon,
     "Inverse Gaussian": stats.invgauss,
-    "Log-Logistic": stats.fisk
+    "Log-Logistic": stats.fisk,
+    "Weibull": stats.weibull_min,
 }
 
 # Fit and evaluate each distribution
@@ -158,7 +159,7 @@ try:
 
     bin_edges = np.linspace(x_min, x_max, n_bins + 1)
     bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
-    colors = ["red", "green", "orange", "purple"]
+    colors = ["red", "green", "orange", "purple", "teal", "blue"]
 
     for i, (name, dist) in enumerate(distributions.items()):
         fit_rows = successful_fits[successful_fits["Distribution"] == name]
@@ -287,6 +288,23 @@ elif selected_dist_name == "Log-Logistic":
         0.0,
         scale_param
     )
+elif selected_dist_name == "Weibull":
+    minimum_parameter = float(np.finfo(float).tiny)
+    shape_param = st.number_input(
+        "Shape (k)",
+        min_value=minimum_parameter,
+        value=float(fitted_params[0]),
+        format="%.6f",
+    )
+    st.write("Location: 0.000000 (fixed for loss modeling)")
+    scale_param = st.number_input(
+        "Scale (λ)",
+        min_value=minimum_parameter,
+        value=float(fitted_params[2]),
+        format="%.6f",
+    )
+    manual_params = (shape_param, 0.0, scale_param)
+
 else:  # Inverse Gaussian
     shape_param = st.number_input(
         "Shape (μ)", value=float(fitted_params[0]), format="%.6f"
